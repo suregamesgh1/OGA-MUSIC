@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OGA MUSIC & VIDEO 🇬🇭</title>
+<style>
+body{background:#111;color:white;font-family:Arial;text-align:center;padding:15px;margin:0}
+h1{color:#FFD700;font-size:26px} p{color:#ccc}
+input{width:92%;padding:15px;border-radius:25px;border:none;font-size:16px;outline:none}
+button{padding:13px 28px;background:#FFD700;border:none;border-radius:25px;font-weight:bold;margin:10px;font-size:16px}
+iframe{width:100%;height:240px;border-radius:15px;border:none;margin-top:10px;background:#000}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.card{background:#222;padding:15px;border-radius:15px;cursor:pointer;font-weight:bold}
+.card:active{background:#FFD700;color:black}
+.small{font-size:12px;color:#888;margin-top:15px}
+</style></head>
+<body>
+<h1>🎵 OGA MUSIC & VIDEO 🇬🇭</h1>
+<p>Type song or video name — E go play FULL inside here!</p>
+<input id="q" placeholder="e.g. Sarkodie Adonai...">
+<br><button onclick="play()">▶️ PLAY FULL SONG</button>
+<iframe id="player" src="" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+<h3>🔥 Quick Play — Tap One!</h3>
+<div class="grid">
+<div class="card" onclick="quick('Sarkodie Adonai')">🎤 Sarkodie</div>
+<div class="card" onclick="quick('Stonebwoy Shuga')">🎤 Stonebwoy</div>
+<div class="card" onclick="quick('Diana Hamilton Adom')">🙏 Gospel</div>
+<div class="card" onclick="quick('Black Sherif Kwaku The Traveller')">🔥 Black Sherif</div>
+<div class="card" onclick="quick('King Paluta Aseda')">🎵 King Paluta</div>
+<div class="card" onclick="quick('Shatta Wale Already')">💥 Shatta Wale</div>
+<div class="card" onclick="quick('Kuami Eugene Monica')">🎶 Kuami Eugene</div>
+<div class="card" onclick="quick('Yhaw Hero Romeo')">❤️ Yhaw Hero</div>
+</div>
+<p class="small">OGA MUSIC • Plays full video inside app • No key needed</p>
+<script>
+function play(){let v=document.getElementById('q').value; if(!v) return alert('Type song name first!'); document.getElementById('player').src='https://www.youtube.com/embed?listType=search&list='+encodeURIComponent(v)+'&autoplay=1&rel=0';}
+function quick(v){document.getElementById('q').value=v; play();}
+</script>
+</body></html>
