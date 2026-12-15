@@ -2,21 +2,24 @@
 <html><head><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OGA MUSIC & VIDEO 🇬🇭</title>
 <style>
-body{background:#111;color:white;font-family:Arial;text-align:center;padding:15px;margin:0}
-h1{color:#FFD700;font-size:26px} p{color:#ccc}
-input{width:92%;padding:15px;border-radius:25px;border:none;font-size:16px;outline:none}
-button{padding:13px 28px;background:#FFD700;border:none;border-radius:25px;font-weight:bold;margin:10px;font-size:16px}
-iframe{width:100%;height:240px;border-radius:15px;border:none;margin-top:10px;background:#000}
+body{background:#1A0033;color:white;font-family:Arial;text-align:center;padding:15px;margin:0}
+h1{color:#00FF66;font-size:28px;text-shadow:0 0 10px #00FF66} p{color:#D9B3FF}
+input{width:92%;padding:15px;border-radius:25px;border:2px solid #00FF66;background:#2D0066;color:white;font-size:16px;outline:none}
+input::placeholder{color:#B399D9}
+button{padding:13px 30px;background:#00FF66;color:#1A0033;border:none;border-radius:25px;font-weight:bold;margin:10px;font-size:17px;box-shadow:0 0 15px #00FF66}
+iframe{width:100%;height:260px;border-radius:15px;border:3px solid #00FF66;margin-top:10px;background:#000}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
-.card{background:#222;padding:15px;border-radius:15px;cursor:pointer;font-weight:bold}
-.card:active{background:#FFD700;color:black}
-.small{font-size:12px;color:#888;margin-top:15px}
+.card{background:#4B0082;padding:15px;border-radius:15px;cursor:pointer;font-weight:bold;border:2px solid #7B2FFF;color:white}
+.card:active{background:#00FF66;color:#1A0033}
+#status{color:#00FF66;margin-top:10px;font-weight:bold}
+h3{color:#00FF66}
 </style></head>
 <body>
 <h1>🎵 OGA MUSIC & VIDEO 🇬🇭</h1>
-<p>Type song or video name — E go play FULL inside here!</p>
+<p>Type song name — E go play FULL inside here!</p>
 <input id="q" placeholder="e.g. Sarkodie Adonai...">
 <br><button onclick="play()">▶️ PLAY FULL SONG</button>
+<div id="status"></div>
 <iframe id="player" src="" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
 <h3>🔥 Quick Play — Tap One!</h3>
 <div class="grid">
@@ -29,9 +32,27 @@ iframe{width:100%;height:240px;border-radius:15px;border:none;margin-top:10px;ba
 <div class="card" onclick="quick('Kuami Eugene Monica')">🎶 Kuami Eugene</div>
 <div class="card" onclick="quick('Yhaw Hero Romeo')">❤️ Yhaw Hero</div>
 </div>
-<p class="small">OGA MUSIC • Plays full video inside app • No key needed</p>
+<p style="font-size:12px;color:#B399D9;margin-top:15px">OGA MUSIC 💜💚 • Purple + Green Edition</p>
 <script>
-function play(){let v=document.getElementById('q').value; if(!v) return alert('Type song name first!'); document.getElementById('player').src='https://www.youtube.com/embed?listType=search&list='+encodeURIComponent(v)+'&autoplay=1&rel=0';}
+async function play(){
+  let v=document.getElementById('q').value;
+  if(!v) return alert('Type song name first!');
+  document.getElementById('status').innerText='🔍 OGA dey find am... wait small...';
+  try{
+    let r = await fetch('https://invidio.xamh.de/api/v1/search?q='+encodeURIComponent(v+' music'));
+    let d = await r.json();
+    let video = d.find(x=>x.type==='video');
+    if(video){
+      document.getElementById('player').src='https://www.youtube-nocookie.com/embed/'+video.videoId+'?autoplay=1&rel=0';
+      document.getElementById('status').innerText='▶️ Now Playing: '+video.title;
+    } else {
+      document.getElementById('status').innerText='No see am, try another name';
+    }
+  }catch(e){
+    document.getElementById('player').src='https://www.youtube.com/embed?listType=search&list='+encodeURIComponent(v);
+    document.getElementById('status').innerText='Playing via YouTube search...';
+  }
+}
 function quick(v){document.getElementById('q').value=v; play();}
 </script>
 </body></html>
