@@ -5,57 +5,118 @@
 body{background:#1A0033;color:white;font-family:Arial;text-align:center;padding:15px;margin:0}
 h1{color:#00FF66;font-size:28px} p{color:#D9B3FF}
 input{width:92%;padding:15px;border-radius:25px;border:2px solid #00FF66;background:#2D0066;color:white;font-size:16px;outline:none}
-button{padding:13px 30px;background:#00FF66;color:#1A0033;border:none;border-radius:25px;font-weight:bold;margin:10px;font-size:17px}
+button{padding:13px 25px;background:#00FF66;color:#1A0033;border:none;border-radius:25px;font-weight:bold;margin:8px;font-size:16px}
 audio{width:100%;margin-top:15px}
 #cover{width:180px;height:180px;border-radius:20px;border:3px solid #00FF66;object-fit:cover;margin-top:10px;display:none}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
-.card{background:#4B0082;padding:15px;border-radius:15px;cursor:pointer;font-weight:bold;border:2px solid #7B2FFF}
+.cat{display:flex;overflow-x:auto;gap:10px;padding:10px 0}
+.cat button{background:#4B0082;color:white;border:2px solid #7B2FFF;white-space:nowrap}
+.cat button.active{background:#00FF66;color:#1A0033}
 #status{color:#00FF66;margin-top:10px;font-weight:bold}
-#list{margin-top:15px;text-align:left}
-.song{background:#2D0066;padding:12px;border-radius:12px;margin:8px 0;cursor:pointer;border:1px solid #7B2FFF}
+.song{background:#2D0066;padding:12px;border-radius:12px;margin:8px 0;cursor:pointer;border:1px solid #7B2FFF;text-align:left}
+.song.playing{background:#00FF66;color:#1A0033;font-weight:bold}
+#payScreen{display:none;background:#2D0066;border:3px solid #00FF66;border-radius:20px;padding:20px;margin-top:20px}
+.payBtn{background:#00FF66;color:#1A0033;padding:15px 30px;border:none;border-radius:25px;font-weight:bold;font-size:18px}
+.waBtn{background:#25D366;color:white;padding:12px 25px;border:none;border-radius:25px;font-weight:bold;margin-top:10px}
 </style></head>
 <body>
 <h1>🎵 OGA MUSIC 🇬🇭</h1>
-<p>Type song name — E go play FULL inside here, no YouTube!</p>
-<input id="q" placeholder="e.g. Sarkodie, Stonebwoy, Gospel...">
-<br><button onclick="search()">▶️ SEARCH & PLAY</button>
+<p>3 Days FREE! After that 20 Cedis Only!</p>
+<input id="q" placeholder="Type person name OR song title... e.g. Daddy Lumba, Adonai, Dasebre...">
+<br><button onclick="search()">🔍 SEARCH & PLAY</button>
 <div id="status"></div>
 <img id="cover"><br>
-<audio id="player" controls></audio>
-<div id="list"></div>
-<h3 style="color:#00FF66">🔥 Quick Play</h3>
-<div class="grid">
-<div class="card" onclick="doSearch('Sarkodie')">🎤 Sarkodie</div>
-<div class="card" onclick="doSearch('Stonebwoy')">🎤 Stonebwoy</div>
-<div class="card" onclick="doSearch('Gospel Ghana')">🙏 Gospel</div>
-<div class="card" onclick="doSearch('Black Sherif')">🔥 Black Sherif</div>
+<audio id="player" controls autoplay></audio>
+
+<h3 style="color:#00FF66">🎶 Choose Category — Plenty Songs!</h3>
+<div class="cat">
+<button onclick="loadCat('Gospel Ghana',this)">🙏 GOSPEL</button>
+<button onclick="loadCat('Ghana Highlife',this)">🎷 HIGHLIFE</button>
+<button onclick="loadCat('Ghana Hip Hop Sarkodie',this)">🎤 HIP HOP</button>
+<button onclick="loadCat('Ghana Dancehall Stonebwoy Shatta Wale',this)">🔥 DANCEHALL</button>
+<button onclick="loadCat('Ghana Old School',this)">📻 OLD SCHOOL</button>
+<button onclick="loadCat('Daddy Lumba',this)">👑 DADDY LUMBA</button>
+<button onclick="loadCat('Dasebre Gyamenah',this)">🎵 DASEBRE</button>
+<button onclick="loadCat('Kojo Antwi',this)">🎶 KOJO ANTWI</button>
+<button onclick="loadCat('Amakye Dede',this)">🎤 AMAKYE DEDE</button>
+<button onclick="loadCat('Nana Acheampong',this)">🎵 NANA ACHEAMPONG</button>
+<button onclick="loadCat('Adadamu',this)">💃 ADADAMU</button>
+<button onclick="loadCat('Ghana Old Timers Highlife',this)">🕰️ OLD TIMERS</button>
+<button onclick="loadCat('Osibisa',this)">🎷 OSIBISA</button>
+<button onclick="loadCat('E.T Mensah',this)">🎺 E.T MENSAH</button>
 </div>
-<p style="font-size:12px;color:#B399D9">OGA MUSIC 💜💚 • No YouTube Block</p>
+
+<div id="list"></div>
+
+<div id="payScreen">
+<h2>⏰ Your 3 Days FREE Don Finish!</h2>
+<p>To continue enjoying OGA MUSIC, pay <b>20 Cedis Only!</b></p>
+<p>Send <b>20 Cedis</b> to MoMo:</p>
+<h1 style="color:#FFD700;font-size:32px">📱 0594363366</h1>
+<p>Name: OGA MUSIC</p>
+<p>After you pay, click below to send screenshot on WhatsApp</p>
+<button class="waBtn" onclick="window.open('https://wa.me/233594363366?text=Hello%20OGA%20MUSIC%20I%20have%20paid%2020%20cedis%20for%20OGA%20MUSIC')">💬 SEND SCREENSHOT ON WHATSAPP</button>
+<br><button class="payBtn" onclick="alert('Thank you! Send your screenshot on WhatsApp to unlock!')">✅ I HAVE PAID</button>
+</div>
+<p style="font-size:12px;color:#B399D9">OGA MUSIC 💜💚 • Pay to 0594363366</p>
 <script>
-async function doSearch(q){document.getElementById('q').value=q; search();}
+let currentIndex=0;
+let trialDays=3;
+let first = localStorage.getItem('oga_first');
+if(!first){localStorage.setItem('oga_first',Date.now()); first=Date.now();}
+let days = (Date.now()-parseInt(first))/(1000*60*60*24);
+if(days>trialDays){
+  document.getElementById('payScreen').style.display='block';
+  document.getElementById('status').innerText='⏰ Free trial finish! Pay 20 Cedis to 0594363366 to continue';
+} else {
+  document.getElementById('status').innerText='🎉 You have '+(trialDays-Math.floor(days))+' days FREE left!';
+}
+async function loadCat(q,btn){
+  document.querySelectorAll('.cat button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById('q').value=q;
+  search();
+}
 async function search(){
- let v=document.getElementById('q').value;
- if(!v) return alert('Type song name first!');
- document.getElementById('status').innerText='🔍 OGA dey find am...';
+ let v=document.getElementById('q').value.trim();
+ if(!v) return alert('Type person name or song title first! e.g. Daddy Lumba or Adonai');
+ document.getElementById('status').innerText='🔍 OGA dey find all songs for '+v+'...';
  try{
-  let r=await fetch('https://discoveryprovider.audius.co/v1/tracks/search?query='+encodeURIComponent(v)+'&limit=10');
+  // Search 1: Exact name/title
+  let r=await fetch('https://discoveryprovider.audius.co/v1/tracks/search?query='+encodeURIComponent(v)+'&limit=30');
   let d=await r.json();
   let tracks=d.data||[];
-  if(!tracks.length){document.getElementById('status').innerText='No see am, try another name'; return;}
-  document.getElementById('status').innerText='✅ Found '+tracks.length+' songs! Tap one to play:';
-  document.getElementById('list').innerHTML=tracks.map((t,i)=>`<div class="song" onclick="playSong(${i})">🎵 ${t.title} - ${t.user.name}</div>`).join('');
+  // If no see, try with Ghana added
+  if(!tracks.length){
+    let r2=await fetch('https://discoveryprovider.audius.co/v1/tracks/search?query='+encodeURIComponent(v+' Ghana music')+'&limit=30');
+    let d2=await r2.json();
+    tracks=d2.data||[];
+  }
+  if(!tracks.length){document.getElementById('status').innerText='No see am for '+v+', try another spelling'; return;}
   window._tracks=tracks;
+  document.getElementById('status').innerText='✅ Found '+tracks.length+' songs for '+v+'! E go play all one by one, no stop!';
+  document.getElementById('list').innerHTML=tracks.map((t,i)=>`<div class="song" id="song-${i}" onclick="playSong(${i})">🎵 ${t.title} - ${t.user.name}</div>`).join('');
   playSong(0);
  }catch(e){document.getElementById('status').innerText='❌ Network wahala, try again';}
 }
 function playSong(i){
+ currentIndex=i;
  let t=window._tracks[i];
- document.getElementById('status').innerText='▶️ Now Playing: '+t.title+' - '+t.user.name;
+ if(!t) return;
+ document.querySelectorAll('.song').forEach(el=>el.classList.remove('playing'));
+ let el=document.getElementById('song-'+i);
+ if(el) el.classList.add('playing');
+ document.getElementById('status').innerText='▶️ Now Playing ('+(i+1)+'/'+window._tracks.length+'): '+t.title+' - '+t.user.name;
  let cover=document.getElementById('cover');
  if(t.artwork){cover.src=t.artwork['480x480']||t.artwork['150x150']; cover.style.display='inline';}
  let player=document.getElementById('player');
  player.src='https://discoveryprovider.audius.co/v1/tracks/'+t.id+'/stream';
  player.play();
 }
+document.getElementById('player').addEventListener('ended', function(){
+  let next=currentIndex+1;
+  if(next<window._tracks.length){playSong(next);}
+  else{document.getElementById('status').innerText='✅ All finish! Choose another category!';}
+});
+loadCat('Gospel Ghana',null);
 </script>
 </body></html>
