@@ -1,58 +1,61 @@
 <!DOCTYPE html>
 <html><head><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OGA MUSIC & VIDEO 🇬🇭</title>
+<title>OGA MUSIC 💜💚</title>
 <style>
 body{background:#1A0033;color:white;font-family:Arial;text-align:center;padding:15px;margin:0}
-h1{color:#00FF66;font-size:28px;text-shadow:0 0 10px #00FF66} p{color:#D9B3FF}
+h1{color:#00FF66;font-size:28px} p{color:#D9B3FF}
 input{width:92%;padding:15px;border-radius:25px;border:2px solid #00FF66;background:#2D0066;color:white;font-size:16px;outline:none}
-input::placeholder{color:#B399D9}
-button{padding:13px 30px;background:#00FF66;color:#1A0033;border:none;border-radius:25px;font-weight:bold;margin:10px;font-size:17px;box-shadow:0 0 15px #00FF66}
-iframe{width:100%;height:260px;border-radius:15px;border:3px solid #00FF66;margin-top:10px;background:#000}
+button{padding:13px 30px;background:#00FF66;color:#1A0033;border:none;border-radius:25px;font-weight:bold;margin:10px;font-size:17px}
+audio{width:100%;margin-top:15px}
+#cover{width:180px;height:180px;border-radius:20px;border:3px solid #00FF66;object-fit:cover;margin-top:10px;display:none}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
-.card{background:#4B0082;padding:15px;border-radius:15px;cursor:pointer;font-weight:bold;border:2px solid #7B2FFF;color:white}
-.card:active{background:#00FF66;color:#1A0033}
+.card{background:#4B0082;padding:15px;border-radius:15px;cursor:pointer;font-weight:bold;border:2px solid #7B2FFF}
 #status{color:#00FF66;margin-top:10px;font-weight:bold}
-h3{color:#00FF66}
+#list{margin-top:15px;text-align:left}
+.song{background:#2D0066;padding:12px;border-radius:12px;margin:8px 0;cursor:pointer;border:1px solid #7B2FFF}
 </style></head>
 <body>
-<h1>🎵 OGA MUSIC & VIDEO 🇬🇭</h1>
-<p>Type song name — E go play FULL inside here!</p>
-<input id="q" placeholder="e.g. Sarkodie Adonai...">
-<br><button onclick="play()">▶️ PLAY FULL SONG</button>
+<h1>🎵 OGA MUSIC 🇬🇭</h1>
+<p>Type song name — E go play FULL inside here, no YouTube!</p>
+<input id="q" placeholder="e.g. Sarkodie, Stonebwoy, Gospel...">
+<br><button onclick="search()">▶️ SEARCH & PLAY</button>
 <div id="status"></div>
-<iframe id="player" src="" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
-<h3>🔥 Quick Play — Tap One!</h3>
+<img id="cover"><br>
+<audio id="player" controls></audio>
+<div id="list"></div>
+<h3 style="color:#00FF66">🔥 Quick Play</h3>
 <div class="grid">
-<div class="card" onclick="quick('Sarkodie Adonai')">🎤 Sarkodie</div>
-<div class="card" onclick="quick('Stonebwoy Shuga')">🎤 Stonebwoy</div>
-<div class="card" onclick="quick('Diana Hamilton Adom')">🙏 Gospel</div>
-<div class="card" onclick="quick('Black Sherif Kwaku The Traveller')">🔥 Black Sherif</div>
-<div class="card" onclick="quick('King Paluta Aseda')">🎵 King Paluta</div>
-<div class="card" onclick="quick('Shatta Wale Already')">💥 Shatta Wale</div>
-<div class="card" onclick="quick('Kuami Eugene Monica')">🎶 Kuami Eugene</div>
-<div class="card" onclick="quick('Yhaw Hero Romeo')">❤️ Yhaw Hero</div>
+<div class="card" onclick="doSearch('Sarkodie')">🎤 Sarkodie</div>
+<div class="card" onclick="doSearch('Stonebwoy')">🎤 Stonebwoy</div>
+<div class="card" onclick="doSearch('Gospel Ghana')">🙏 Gospel</div>
+<div class="card" onclick="doSearch('Black Sherif')">🔥 Black Sherif</div>
 </div>
-<p style="font-size:12px;color:#B399D9;margin-top:15px">OGA MUSIC 💜💚 • Purple + Green Edition</p>
+<p style="font-size:12px;color:#B399D9">OGA MUSIC 💜💚 • No YouTube Block</p>
 <script>
-async function play(){
-  let v=document.getElementById('q').value;
-  if(!v) return alert('Type song name first!');
-  document.getElementById('status').innerText='🔍 OGA dey find am... wait small...';
-  try{
-    let r = await fetch('https://invidio.xamh.de/api/v1/search?q='+encodeURIComponent(v+' music'));
-    let d = await r.json();
-    let video = d.find(x=>x.type==='video');
-    if(video){
-      document.getElementById('player').src='https://www.youtube-nocookie.com/embed/'+video.videoId+'?autoplay=1&rel=0';
-      document.getElementById('status').innerText='▶️ Now Playing: '+video.title;
-    } else {
-      document.getElementById('status').innerText='No see am, try another name';
-    }
-  }catch(e){
-    document.getElementById('player').src='https://www.youtube.com/embed?listType=search&list='+encodeURIComponent(v);
-    document.getElementById('status').innerText='Playing via YouTube search...';
-  }
+async function doSearch(q){document.getElementById('q').value=q; search();}
+async function search(){
+ let v=document.getElementById('q').value;
+ if(!v) return alert('Type song name first!');
+ document.getElementById('status').innerText='🔍 OGA dey find am...';
+ try{
+  let r=await fetch('https://discoveryprovider.audius.co/v1/tracks/search?query='+encodeURIComponent(v)+'&limit=10');
+  let d=await r.json();
+  let tracks=d.data||[];
+  if(!tracks.length){document.getElementById('status').innerText='No see am, try another name'; return;}
+  document.getElementById('status').innerText='✅ Found '+tracks.length+' songs! Tap one to play:';
+  document.getElementById('list').innerHTML=tracks.map((t,i)=>`<div class="song" onclick="playSong(${i})">🎵 ${t.title} - ${t.user.name}</div>`).join('');
+  window._tracks=tracks;
+  playSong(0);
+ }catch(e){document.getElementById('status').innerText='❌ Network wahala, try again';}
 }
-function quick(v){document.getElementById('q').value=v; play();}
+function playSong(i){
+ let t=window._tracks[i];
+ document.getElementById('status').innerText='▶️ Now Playing: '+t.title+' - '+t.user.name;
+ let cover=document.getElementById('cover');
+ if(t.artwork){cover.src=t.artwork['480x480']||t.artwork['150x150']; cover.style.display='inline';}
+ let player=document.getElementById('player');
+ player.src='https://discoveryprovider.audius.co/v1/tracks/'+t.id+'/stream';
+ player.play();
+}
 </script>
 </body></html>
