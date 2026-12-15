@@ -16,50 +16,76 @@ audio{width:100%;margin-top:12px}
 .song.playing{background:#00FF66;color:#1A0033}
 .dl{background:#FFD700;color:#1A0033;padding:6px 12px;border-radius:15px;font-size:12px;margin-top:5px;display:inline-block;text-decoration:none;font-weight:bold}
 .lyr{background:#1A0033;border:2px solid #00FF66;border-radius:15px;padding:15px;margin-top:12px;text-align:left;white-space:pre-line;max-height:300px;overflow-y:auto;display:none}
-#payScreen{display:none;background:#2D0066;border:3px solid #00FF66;border-radius:20px;padding:20px;margin-top:20px}
+#payScreen{display:none;background:#2D0066;border:3px solid #FFD700;border-radius:20px;padding:20px;margin-top:20px}
 </style></head>
 <body>
 <h1>🎵 OGA MUSIC 🇬🇭</h1>
-<p>3 Days FREE! After that 20 Cedis to <b>0594363366</b></p>
-
+<p id="trialText">3 Days FREE! After that 20 Cedis to <b>0594363366</b></p>
 <button class="voiceBtn" onclick="startVoice()">🎤 TALK TO OGA</button>
-<div id="voiceText" style="color:#FFD700">Tap, then say "Play Kofi Kinaata"</div>
-
-<input id="q" placeholder="Type Kofi Kinaata, Black Sherif, Akon...">
+<div id="voiceText" style="color:#FFD700">Tap, then say "Play all Wenshay songs"</div>
+<input id="q" placeholder="Type Wenshay, Kofi Mole Ballotelli...">
 <br><button onclick="search()">🔍 SEARCH & PLAY</button>
 <div id="status"></div>
 <img id="cover"><br>
 <audio id="player" controls autoplay></audio>
 <div id="lyrics" class="lyr"></div>
-
-<h3 style="color:#00FF66">👆 ONLY 4 TAPS — The Rest Go Run System!</h3>
+<h3 style="color:#00FF66">👆 ONLY 4 TAPS!</h3>
 <div class="grid">
-<div class="card" onclick="loadCat('Kofi Kinaata Black Sherif Kuami Eugene Shatta Wale KiDi')">🇬🇭 GHANA STARS</div>
-<div class="card" onclick="loadCat('Kofi Mole Patapaa King Promise King Paluta')">🔥 TRENDING GH</div>
-<div class="card" onclick="loadCat('Akon Chris Brown Drake Foreign Hits')">🌍 FOREIGN</div>
-<div class="card" onclick="loadCat('Gospel Ghana Reggae Bob Marley Lucky Dube')">🙏 GOSPEL & REGGAE</div>
+<div class="card" onclick="loadArtists(['Kofi Kinaata','Black Sherif','Kuami Eugene','Shatta Wale','KiDi','Kofi Mole','Wenshay'])">🇬🇭 GHANA STARS</div>
+<div class="card" onclick="loadArtists(['Kofi Mole','Patapaa','King Promise','King Paluta','Wenshay'])">🔥 TRENDING GH</div>
+<div class="card" onclick="loadArtists(['Akon','Chris Brown','Drake','Jonathan'])">🌍 FOREIGN</div>
+<div class="card" onclick="loadArtists(['Gospel Ghana','Bob Marley','Lucky Dube'])">🙏 GOSPEL & REGGAE</div>
 </div>
-<p style="font-size:13px;color:#D9B3FF">Try type: Kofi Kinaata, Black Sherif, Kuami Eugene, Shatta Wale, KiDi, Kofi Mole, Patapaa, King Promise, King Paluta, Akon, Jonathan</p>
-
+<div style="margin-top:12px">
+<button onclick="loadAllWenshay()" style="background:#FFD700">🎤 WENSHAY — ALL HER SONGS OO!</button><br>
+<button onclick="loadArtists(['Kofi Mole'])" style="background:#FFD700">🎤 KOFI MOLE ONLY - BALLOTELLI & LOVE</button>
+</div>
 <div id="list"></div>
 
 <div id="payScreen">
-<h2>⏰ 3 Days FREE Don Finish!</h2>
-<p>Pay <b>20 Cedis</b> to continue!</p>
-<h1 style="color:#FFD700">📱 0594363366</h1>
-<button style="background:#25D366;color:white;padding:12px 25px;border:none;border-radius:25px;font-weight:bold" onclick="window.open('https://wa.me/233594363366?text=Hello%20OGA%20MUSIC%20I%20have%20paid%2020%20cedis')">💬 SEND SCREENSHOT ON WHATSAPP</button>
+<h2 style="color:#FFD700">⏰ Your 3 Days FREE Don Finish!</h2>
+<p>To continue, pay <b>20 Cedis Only!</b></p>
+<p>Send 20 Cedis to MoMo:</p>
+<h1 style="color:#FFD700;font-size:34px">📱 0594363366</h1>
+<p>After you pay, click below:</p>
+<button style="background:#25D366;color:white;padding:14px 25px;border:none;border-radius:25px;font-weight:bold" onclick="window.open('https://wa.me/233594363366?text=Hello%20OGA%20MUSIC%20I%20have%20paid%2020%20cedis')">💬 SEND SCREENSHOT ON WHATSAPP</button><br><br>
+<button style="background:#00FF66;color:#1A0033;padding:14px 25px;border:none;border-radius:25px;font-weight:bold" onclick="unlockPaid()">✅ I HAVE PAID — UNLOCK ME</button>
 </div>
 <p style="font-size:12px;color:#B399D9">OGA MUSIC 💜💚 • Auto-Next • Download • Lyrics</p>
 <script>
 let currentIndex=0;
 let trialDays=3;
-let first=localStorage.getItem('oga_first');
-if(!first){localStorage.setItem('oga_first',Date.now()); first=Date.now();}
-let days=(Date.now()-parseInt(first))/(1000*60*60*24);
-if(days>trialDays){document.getElementById('payScreen').style.display='block';}
+
+// --- 3 DAYS + PAY LOGIC ---
+function isLocked(){
+  let paidUntil = parseInt(localStorage.getItem('oga_paid_until')||'0');
+  if(Date.now() < paidUntil) return false; // Paid, unlocked
+  let first = localStorage.getItem('oga_first');
+  if(!first){localStorage.setItem('oga_first',Date.now()); return false;}
+  let days = (Date.now()-parseInt(first))/(1000*60*60*24);
+  if(days > trialDays) return true;
+  document.getElementById('trialText').innerText = '🎉 You have '+(trialDays-Math.floor(days))+' days FREE left! After that 20 Cedis to 0594363366';
+  return false;
+}
+function showLock(){
+  document.getElementById('payScreen').style.display='block';
+  document.getElementById('status').innerText='🔒 Locked! Pay 20 Cedis to 0594363366 to continue';
+  let p=document.getElementById('player'); p.pause();
+}
+function unlockPaid(){
+  // After you confirm on WhatsApp, we unlock for 30 days
+  localStorage.setItem('oga_paid_until', Date.now() + 30*24*60*60*1000);
+  alert('Thank you! Unlocked for 30 days! Send screenshot on WhatsApp to confirm.');
+  document.getElementById('payScreen').style.display='none';
+  document.getElementById('status').innerText='✅ Unlocked! Enjoy OGA MUSIC!';
+}
+if(isLocked()){ showLock(); }
+
+function checkLock(){ if(isLocked()){ showLock(); return true; } return false; }
 
 function speak(t){let u=new SpeechSynthesisUtterance(t); u.lang='en-GH'; speechSynthesis.speak(u); document.getElementById('voiceText').innerText='OGA: '+t;}
 function startVoice(){
+  if(checkLock()) return;
   let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){alert('Use Chrome browser for voice!'); return;}
   let rec=new SR(); rec.lang='en-GH';
@@ -70,34 +96,61 @@ function startVoice(){
     document.getElementById('voiceText').innerText='You say: '+cmd;
     if(cmd.includes('next')){speak('Ok, next song'); playSong(currentIndex+1); return;}
     if(cmd.includes('pause')||cmd.includes('stop')){speak('Ok, I pause am'); document.getElementById('player').pause(); return;}
-    if(cmd.includes('lyrics')){speak('Ok, I show lyrics'); showLyrics(); return;}
+    if(cmd.includes('wenshay')){speak('Ok, all Wenshay songs for you'); loadAllWenshay(); return;}
     let name=cmd.replace('play','').replace('find','').replace('song','').trim();
-    if(!name) name='Kofi Kinaata';
+    if(!name) name='Wenshay';
     speak('Ok, I dey play '+name+' for you');
     document.getElementById('q').value=name; search();
   };
   rec.start();
 }
-async function loadCat(q){document.getElementById('q').value=q; search();}
+async function loadAllWenshay(){
+  if(checkLock()) return;
+  document.getElementById('status').innerText='🔍 OGA dey load ALL Wenshay songs oo...';
+  let all=[]; let seen=new Set();
+  let queries=['Wenshay','Wenshay Too Late','Wenshay songs','Wenshay Ghana'];
+  for(let q of queries){
+    try{ let r=await fetch('https://discoveryprovider.audius.co/v1/tracks/search?query='+encodeURIComponent(q)+'&limit=30'); let d=await r.json(); (d.data||[]).forEach(t=>{ if(!seen.has(t.id)){seen.add(t.id); all.push(t);} }); }catch(e){}
+  }
+  if(!all.length){document.getElementById('status').innerText='No see Wenshay'; return;}
+  window._tracks=all;
+  document.getElementById('status').innerText='✅ Found '+all.length+' Wenshay songs! E go play one by one, no stop!';
+  document.getElementById('list').innerHTML=all.map((t,i)=>`<div class="song" id="song-${i}"><b onclick="playSong(${i})">🎵 ${t.title} - ${t.user.name}</b><br><a class="dl" href="https://discoveryprovider.audius.co/v1/tracks/${t.id}/stream" download>⬇️ DOWNLOAD</a> <span onclick="playSong(${i})" style="font-weight:bold"> ▶️ PLAY</span></div>`).join('');
+  playSong(0);
+}
+async function loadArtists(artists){
+  if(checkLock()) return;
+  document.getElementById('status').innerText='🔍 OGA dey find songs for '+artists.join(', ')+'...';
+  let all=[];
+  for(let art of artists){
+    try{ let r=await fetch('https://discoveryprovider.audius.co/v1/tracks/search?query='+encodeURIComponent(art)+'&limit=10'); let d=await r.json(); (d.data||[]).forEach(t=>all.push(t)); }catch(e){}
+  }
+  if(!all.length){document.getElementById('status').innerText='No see am'; return;}
+  all.sort(()=>Math.random()-0.5);
+  window._tracks=all;
+  document.getElementById('status').innerText='✅ Found '+all.length+' songs! E go play all one by one!';
+  document.getElementById('list').innerHTML=all.map((t,i)=>`<div class="song" id="song-${i}"><b onclick="playSong(${i})">🎵 ${t.title} - ${t.user.name}</b><br><a class="dl" href="https://discoveryprovider.audius.co/v1/tracks/${t.id}/stream" download>⬇️ DOWNLOAD</a> <span onclick="playSong(${i})" style="font-weight:bold"> ▶️ PLAY</span></div>`).join('');
+  playSong(0);
+}
 async function search(){
+ if(checkLock()) return;
  let v=document.getElementById('q').value.trim();
  if(!v) return alert('Type name or song title!');
+ if(v.toLowerCase().includes('wenshay')){ loadAllWenshay(); return; }
  document.getElementById('status').innerText='🔍 OGA dey find all songs for '+v+'...';
  try{
   let r=await fetch('https://discoveryprovider.audius.co/v1/tracks/search?query='+encodeURIComponent(v)+'&limit=30');
   let d=await r.json(); let tracks=d.data||[];
-  if(!tracks.length){
-    let r2=await fetch('https://discoveryprovider.audius.co/v1/tracks/search?query='+encodeURIComponent(v+' music')+'&limit=30');
-    let d2=await r2.json(); tracks=d2.data||[];
-  }
-  if(!tracks.length){document.getElementById('status').innerText='No see am, try another spelling'; return;}
+  if(!tracks.length){ let r2=await fetch('https://discoveryprovider.audius.co/v1/tracks/search?query='+encodeURIComponent(v+' Ghana music')+'&limit=30'); let d2=await r2.json(); tracks=d2.data||[]; }
+  if(!tracks.length){document.getElementById('status').innerText='No see am for '+v; return;}
   window._tracks=tracks;
-  document.getElementById('status').innerText='✅ Found '+tracks.length+' songs! E go play all one by one, no stop!';
+  document.getElementById('status').innerText='✅ Found '+tracks.length+' songs for '+v+'! E go play all one by one!';
   document.getElementById('list').innerHTML=tracks.map((t,i)=>`<div class="song" id="song-${i}"><b onclick="playSong(${i})">🎵 ${t.title} - ${t.user.name}</b><br><a class="dl" href="https://discoveryprovider.audius.co/v1/tracks/${t.id}/stream" download>⬇️ DOWNLOAD</a> <span onclick="playSong(${i})" style="font-weight:bold"> ▶️ PLAY</span></div>`).join('');
   playSong(0);
- }catch(e){document.getElementById('status').innerText='❌ Network wahala, try again';}
+ }catch(e){document.getElementById('status').innerText='❌ Network wahala';}
 }
 function playSong(i){
+ if(checkLock()) return;
  currentIndex=i; let t=window._tracks[i]; if(!t) return;
  document.querySelectorAll('.song').forEach(el=>el.classList.remove('playing'));
  let el=document.getElementById('song-'+i); if(el) el.classList.add('playing');
@@ -111,18 +164,19 @@ function playSong(i){
 async function showLyrics(){
  let t=window._tracks[currentIndex]; if(!t) return;
  let box=document.getElementById('lyrics');
- // Try split artist - title
- let artist=t.user.name, title=t.title;
  try{
-  let r=await fetch('https://api.lyrics.ovh/v1/'+encodeURIComponent(artist)+'/'+encodeURIComponent(title));
+  let r=await fetch('https://api.lyrics.ovh/v1/'+encodeURIComponent(t.user.name)+'/'+encodeURIComponent(t.title));
   let d=await r.json();
-  if(d.lyrics){box.style.display='block'; box.innerText='🎤 LYRICS - '+title+'\n\n'+d.lyrics;}
-  else{box.style.display='block'; box.innerText='🎤 LYRICS - '+title+'\n\nLyrics no dey for this song yet, but song dey play... enjoy!';}
- }catch(e){box.style.display='block'; box.innerText='🎤 LYRICS - '+title+'\n\nLyrics dey load...';}
+  if(d.lyrics){box.style.display='block'; box.innerText='🎤 LYRICS - '+t.title+'\n\n'+d.lyrics;}
+  else{box.style.display='block'; box.innerText='🎤 LYRICS - '+t.title+'\n\nLyrics no dey yet... enjoy!';}
+ }catch(e){box.style.display='block'; box.innerText='🎤 LYRICS - '+t.title+'\n\nLyrics dey load...';}
 }
+// PLAY NEXT - THIS BE THE MAGIC!
 document.getElementById('player').addEventListener('ended',function(){
+  if(checkLock()) return;
   let next=currentIndex+1;
-  if(next<window._tracks.length) playSong(next);
+  if(next<window._tracks.length){ playSong(next); }
+  else{ document.getElementById('status').innerText='✅ All finish! Choose another tap!'; }
 });
 </script>
 </body></html>
