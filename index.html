@@ -11,6 +11,8 @@ audio{width:100%;margin-top:12px}
 #cover{width:160px;height:160px;border-radius:20px;border:3px solid #00FF66;object-fit:cover;margin-top:10px;display:none}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .card{background:#4B0082;padding:22px;border-radius:18px;cursor:pointer;font-weight:bold;border:2px solid #7B2FFF;font-size:18px}
+.card.xmas{background:#C40000;border:2px solid #00FF66}
+.card.chris{background:#FFD700;color:#1A0033;border:2px solid #fff}
 #status{color:#00FF66;margin-top:10px;font-weight:bold}
 .song{background:#2D0066;padding:12px;border-radius:12px;margin:8px 0;text-align:left;border:1px solid #7B2FFF}
 .song.playing{background:#00FF66;color:#1A0033}
@@ -22,44 +24,44 @@ audio{width:100%;margin-top:12px}
 <h1>🎵 OGA MUSIC 🇬🇭</h1>
 <p id="trialText">3 Days FREE! After that 20 Cedis to <b>0594363366</b></p>
 <button class="voiceBtn" onclick="startVoice()">🎤 TALK TO OGA</button>
-<div id="voiceText" style="color:#FFD700">Tap, then say "Play all Wenshay songs"</div>
-<input id="q" placeholder="Type Wenshay, Kofi Mole Ballotelli...">
+<div id="voiceText" style="color:#FFD700">Tap, then say "Play Christmas songs"</div>
+<input id="q" placeholder="Type Christmas, Christian, Wenshay...">
 <br><button onclick="search()">🔍 SEARCH & PLAY</button>
 <div id="status"></div>
 <img id="cover"><br>
 <audio id="player" controls autoplay></audio>
 <div id="lyrics" class="lyr"></div>
-<h3 style="color:#00FF66">👆 ONLY 4 TAPS!</h3>
+
+<h3 style="color:#00FF66">👆 TAP TO PLAY!</h3>
 <div class="grid">
+<div class="card xmas" onclick="loadArtists(['Christmas songs','Mariah Carey All I Want For Christmas','Boney M Christmas','Christmas Ghana'])">🎄 CHRISTMAS</div>
+<div class="card chris" onclick="loadArtists(['Christian songs','Gospel Ghana','Diana Hamilton','Joyce Blessing','Ceccy Twum','MOG Music'])">✝️ CHRISTIAN</div>
 <div class="card" onclick="loadArtists(['Kofi Kinaata','Black Sherif','Kuami Eugene','Shatta Wale','KiDi','Kofi Mole','Wenshay'])">🇬🇭 GHANA STARS</div>
 <div class="card" onclick="loadArtists(['Kofi Mole','Patapaa','King Promise','King Paluta','Wenshay'])">🔥 TRENDING GH</div>
 <div class="card" onclick="loadArtists(['Akon','Chris Brown','Drake','Jonathan'])">🌍 FOREIGN</div>
-<div class="card" onclick="loadArtists(['Gospel Ghana','Bob Marley','Lucky Dube'])">🙏 GOSPEL & REGGAE</div>
+<div class="card" onclick="loadArtists(['Gospel Ghana','Bob Marley','Lucky Dube','Alpha Blondy'])">🙏 GOSPEL & REGGAE</div>
 </div>
 <div style="margin-top:12px">
 <button onclick="loadAllWenshay()" style="background:#FFD700">🎤 WENSHAY — ALL HER SONGS OO!</button><br>
-<button onclick="loadArtists(['Kofi Mole'])" style="background:#FFD700">🎤 KOFI MOLE ONLY - BALLOTELLI & LOVE</button>
+<button onclick="loadArtists(['Kofi Mole'])" style="background:#FFD700">🎤 KOFI MOLE ONLY - BALLOTELLI & LOVE</button><br>
+<button onclick="loadArtists(['Christmas songs'])" style="background:#C40000;color:white">🎄 CHRISTMAS ONLY - ALL CHRISTMAS SONGS!</button>
 </div>
 <div id="list"></div>
 
 <div id="payScreen">
 <h2 style="color:#FFD700">⏰ Your 3 Days FREE Don Finish!</h2>
-<p>To continue, pay <b>20 Cedis Only!</b></p>
-<p>Send 20 Cedis to MoMo:</p>
+<p>Pay <b>20 Cedis</b> to continue!</p>
 <h1 style="color:#FFD700;font-size:34px">📱 0594363366</h1>
-<p>After you pay, click below:</p>
 <button style="background:#25D366;color:white;padding:14px 25px;border:none;border-radius:25px;font-weight:bold" onclick="window.open('https://wa.me/233594363366?text=Hello%20OGA%20MUSIC%20I%20have%20paid%2020%20cedis')">💬 SEND SCREENSHOT ON WHATSAPP</button><br><br>
 <button style="background:#00FF66;color:#1A0033;padding:14px 25px;border:none;border-radius:25px;font-weight:bold" onclick="unlockPaid()">✅ I HAVE PAID — UNLOCK ME</button>
 </div>
-<p style="font-size:12px;color:#B399D9">OGA MUSIC 💜💚 • Auto-Next • Download • Lyrics</p>
+<p style="font-size:12px;color:#B399D9">OGA MUSIC 💜💚 • Auto-Next • Download • Lyrics • Christmas</p>
 <script>
 let currentIndex=0;
 let trialDays=3;
-
-// --- 3 DAYS + PAY LOGIC ---
 function isLocked(){
   let paidUntil = parseInt(localStorage.getItem('oga_paid_until')||'0');
-  if(Date.now() < paidUntil) return false; // Paid, unlocked
+  if(Date.now() < paidUntil) return false;
   let first = localStorage.getItem('oga_first');
   if(!first){localStorage.setItem('oga_first',Date.now()); return false;}
   let days = (Date.now()-parseInt(first))/(1000*60*60*24);
@@ -70,19 +72,16 @@ function isLocked(){
 function showLock(){
   document.getElementById('payScreen').style.display='block';
   document.getElementById('status').innerText='🔒 Locked! Pay 20 Cedis to 0594363366 to continue';
-  let p=document.getElementById('player'); p.pause();
+  document.getElementById('player').pause();
 }
 function unlockPaid(){
-  // After you confirm on WhatsApp, we unlock for 30 days
   localStorage.setItem('oga_paid_until', Date.now() + 30*24*60*60*1000);
   alert('Thank you! Unlocked for 30 days! Send screenshot on WhatsApp to confirm.');
   document.getElementById('payScreen').style.display='none';
   document.getElementById('status').innerText='✅ Unlocked! Enjoy OGA MUSIC!';
 }
 if(isLocked()){ showLock(); }
-
 function checkLock(){ if(isLocked()){ showLock(); return true; } return false; }
-
 function speak(t){let u=new SpeechSynthesisUtterance(t); u.lang='en-GH'; speechSynthesis.speak(u); document.getElementById('voiceText').innerText='OGA: '+t;}
 function startVoice(){
   if(checkLock()) return;
@@ -96,9 +95,11 @@ function startVoice(){
     document.getElementById('voiceText').innerText='You say: '+cmd;
     if(cmd.includes('next')){speak('Ok, next song'); playSong(currentIndex+1); return;}
     if(cmd.includes('pause')||cmd.includes('stop')){speak('Ok, I pause am'); document.getElementById('player').pause(); return;}
+    if(cmd.includes('christmas')){speak('Merry Christmas! I dey play Christmas songs'); loadArtists(['Christmas songs','Mariah Carey Christmas']); return;}
+    if(cmd.includes('christian')||cmd.includes('gospel')){speak('Ok, Christian songs for you'); loadArtists(['Christian songs','Gospel Ghana']); return;}
     if(cmd.includes('wenshay')){speak('Ok, all Wenshay songs for you'); loadAllWenshay(); return;}
     let name=cmd.replace('play','').replace('find','').replace('song','').trim();
-    if(!name) name='Wenshay';
+    if(!name) name='Christmas songs';
     speak('Ok, I dey play '+name+' for you');
     document.getElementById('q').value=name; search();
   };
@@ -114,7 +115,7 @@ async function loadAllWenshay(){
   }
   if(!all.length){document.getElementById('status').innerText='No see Wenshay'; return;}
   window._tracks=all;
-  document.getElementById('status').innerText='✅ Found '+all.length+' Wenshay songs! E go play one by one, no stop!';
+  document.getElementById('status').innerText='✅ Found '+all.length+' Wenshay songs! E go play one by one!';
   document.getElementById('list').innerHTML=all.map((t,i)=>`<div class="song" id="song-${i}"><b onclick="playSong(${i})">🎵 ${t.title} - ${t.user.name}</b><br><a class="dl" href="https://discoveryprovider.audius.co/v1/tracks/${t.id}/stream" download>⬇️ DOWNLOAD</a> <span onclick="playSong(${i})" style="font-weight:bold"> ▶️ PLAY</span></div>`).join('');
   playSong(0);
 }
@@ -128,7 +129,7 @@ async function loadArtists(artists){
   if(!all.length){document.getElementById('status').innerText='No see am'; return;}
   all.sort(()=>Math.random()-0.5);
   window._tracks=all;
-  document.getElementById('status').innerText='✅ Found '+all.length+' songs! E go play all one by one!';
+  document.getElementById('status').innerText='✅ Found '+all.length+' songs! E go play all one by one, no stop!';
   document.getElementById('list').innerHTML=all.map((t,i)=>`<div class="song" id="song-${i}"><b onclick="playSong(${i})">🎵 ${t.title} - ${t.user.name}</b><br><a class="dl" href="https://discoveryprovider.audius.co/v1/tracks/${t.id}/stream" download>⬇️ DOWNLOAD</a> <span onclick="playSong(${i})" style="font-weight:bold"> ▶️ PLAY</span></div>`).join('');
   playSong(0);
 }
@@ -171,7 +172,6 @@ async function showLyrics(){
   else{box.style.display='block'; box.innerText='🎤 LYRICS - '+t.title+'\n\nLyrics no dey yet... enjoy!';}
  }catch(e){box.style.display='block'; box.innerText='🎤 LYRICS - '+t.title+'\n\nLyrics dey load...';}
 }
-// PLAY NEXT - THIS BE THE MAGIC!
 document.getElementById('player').addEventListener('ended',function(){
   if(checkLock()) return;
   let next=currentIndex+1;
